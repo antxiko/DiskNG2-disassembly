@@ -1,0 +1,8 @@
+D 0x4000 0x4010 cabecera_galaxian  La cabecera del cartucho sin la marca "AB", con su INIT
+L 0x4010 galaxian_init  INIT. La pila, en 0xFFFF: lo primero que se apila va a 0xFFFE y 0xFFFD. En el cartucho es 0x0000, y lo primero cae en 0xFFFF, el registro de las subranuras
+C 0x4010 la pila (0x0000 en el cartucho)
+D 0x4013 0x4044 galaxian_igual  Byte a byte el cartucho
+L 0x4044 galaxian_cuadro  La interrupcion del juego empieza pila nueva en cada cuadro
+C 0x4044 la pila (0x0000 en el cartucho)
+D 0x4047 0x4200 galaxian_igual_2  Desde aqui, byte a byte el cartucho
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

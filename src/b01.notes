@@ -1,0 +1,4 @@
+D 0x0200 0x0800 fat_1  La primera FAT, vacia: 0xF9 0xFF 0xFF y ceros
+D 0x0800 0x0E00 fat_2  La segunda, igual
+D 0x0E00 0x1C00 directorio  El directorio, sin estrenar: 112 entradas de 32 bytes, cada una un 0 y 31 bytes 0xE5
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

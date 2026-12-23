@@ -1,0 +1,1647 @@
+B 0x4000 ===== ARRANQUE DEL MENU =====
+L 0x4000 menu_arranque  Copia el cargador a 0xC000, prepara el VDP y el sonido, se cuelga de H.TIMI y va a la portada
+C 0x4000 sin interrupciones mientras prepara
+C 0x4001 la pila, en el hueco de detras de las variables
+C 0x4004 el cargador, que viene detras del menu
+C 0x4007 a 0xC800
+C 0x400A 2 KB
+C 0x400D copiado
+C 0x400F a cero...
+C 0x4010 nada pedido a la interrupcion
+C 0x4013 sin encadenar musicas
+C 0x4016 sin el letrero que parpadea
+C 0x4019 A = 0xFF: todos los botones
+C 0x401A valen solo al pulsar
+C 0x401D la fila 4 del teclado
+C 0x401F SNSMAT
+C 0x4022 la N
+C 0x4024 sin apretar
+C 0x4026 1: una musica por juego
+L 0x402A sin_la_n
+C 0x402A 0: una sola musica en cada pantalla
+L 0x402B apunta_la_n  0x7920 = 1 si la N estaba apretada al arrancar
+C 0x402B queda apuntado
+C 0x402E hay MSX-MUSIC?
+C 0x4031 el VDP
+C 0x4034 lo que hubiera en H.TIMI
+C 0x4037 se guarda para devolverlo al salir
+C 0x403A y su direccion
+C 0x403D guardada
+C 0x4040 H.TIMI = jp...
+C 0x4045 ...cuadro
+C 0x404B las variables del sonido a cero
+C 0x404E interrupciones
+C 0x404F a la portada
+D 0x4052 0x4055 h_timi_guardado  Lo que habia en H.TIMI
+B 0x4055 ===== PANTALLA =====
+L 0x4055 pantalla_si  Enciende la pantalla: lo escribe la interrupcion siguiente
+C 0x4055 R#1 = 0x62: pantalla, interrupcion y sprites de 16x16
+C 0x4057 en la copia de la BIOS
+C 0x405A y a esperarla
+L 0x405C pantalla_no  La apaga
+C 0x405C R#1 = 0x22: sin pantalla
+C 0x405E en la copia de la BIOS
+L 0x4061 espera_cuadro  Espera a la interrupcion siguiente
+C 0x4061 1...
+C 0x4063 ...que la interrupcion pone a 0
+L 0x4066 espera_cuadro_vuelta
+C 0x4066 ha pasado ya?
+C 0x406A no
+L 0x406D sprites_fuera  Los 32 sprites en la linea 200, debajo de la pantalla
+C 0x406D sin que la interrupcion toque el VDP
+C 0x406E la tabla de sprites
+C 0x4071 desde ahi
+C 0x4074 los 32
+L 0x4076 sprites_fuera_otro
+C 0x4076 200 en los cuatro bytes
+C 0x4078 la Y
+C 0x407B la X
+C 0x407E la forma
+C 0x4081 el color
+C 0x4084 los 32
+L 0x4088 a_vram  A por el puerto de datos del VDP
+C 0x4089 el puerto, de la BIOS
+C 0x408D escrito
+L 0x4091 a_vdp  A por el puerto de ordenes del VDP
+C 0x4092 el puerto de datos, de la BIOS
+C 0x4096 mas uno
+C 0x4097 escrito
+L 0x409B prepara_vdp  Los ocho registros, de 0x40B1
+C 0x409B la pantalla apagada
+C 0x409D en la copia de la BIOS
+C 0x40A0 los ocho valores
+C 0x40A3 B = 8, C = desde el 0
+L 0x40A6 prepara_vdp_registro
+C 0x40A7 el valor
+C 0x40A8 WRTVDP
+C 0x40AC el siguiente
+C 0x40AD su registro
+C 0x40AE los ocho
+D 0x40B1 0x40B9 registros_vdp  R#0-R#7: SCREEN 2, nombres en 0x1800, colores en 0x2000, formas en 0x0000, sprites en 0x1C00 y sus formas en 0x3800
+L 0x40B9 borra_pantalla  La tabla de nombres con espacios
+C 0x40B9 los nombres
+C 0x40BC espacio
+C 0x40BE 768
+C 0x40C1 FILVRM
+L 0x40C5 sube  BC bytes de DE a la VRAM en HL
+C 0x40C5 LDIRVM los quiere al reves
+C 0x40C6 LDIRVM, que vuelve por nosotros
+B 0x40C9 ===== TEXTOS =====
+L 0x40C9 situa  Columna y fila, en los dos bytes de detras del call
+C 0x40C9 HL = lo que sigue al call
+C 0x40CB la columna
+C 0x40CD la fila
+C 0x40CF guardadas
+C 0x40D4 y vuelve detras de los dos bytes
+L 0x40D6 texto  El texto de detras del call, hasta un 0
+C 0x40D6 HL = lo que sigue al call
+L 0x40D8 texto_letra
+C 0x40D8 la letra
+C 0x40DA el 0 acaba
+C 0x40DE y vuelve detras del texto
+L 0x40E0 texto_sigue
+C 0x40E0 la letra
+C 0x40E3 y otra
+L 0x40E5 letra  Escribe A donde toca y pasa a la columna siguiente. Los signos japoneses 0xDE y 0xDF van encima de la letra anterior
+C 0x40E9 en hiragana?
+C 0x40EC solo mira si es 0
+C 0x40EE si: la letra pasa al otro silabario
+C 0x40F1 el signo de las sonoras (dakuten)?
+C 0x40F5 donde se escribe
+C 0x40F9 la columna de la letra anterior
+C 0x40FA se guarda
+C 0x40FB una fila mas arriba
+C 0x40FC ahi
+C 0x4100 escrito
+C 0x4104 y se vuelve a la fila
+C 0x4108 a avanzar
+L 0x410A letra_dakuten_no
+C 0x410A el circulo (handakuten)?
+C 0x410E lo mismo
+C 0x4112 la columna de la letra anterior
+C 0x4114 una fila mas arriba
+C 0x4119 escrito
+C 0x411D y se vuelve a la fila
+C 0x4121 a avanzar
+L 0x4123 letra_normal
+C 0x4123 escrita
+L 0x4126 letra_avanza
+C 0x4126 la columna
+C 0x4129 la siguiente
+C 0x412A fin de la linea?
+C 0x412E la fila
+C 0x4131 la siguiente
+C 0x4132 desde la columna 0
+L 0x4133 letra_columna
+C 0x4133 guardada
+L 0x413B pinta_letra  A en la tabla de nombres, en la columna y la fila de 0x792F
+C 0x413D la fila
+C 0x4142 32 por fila
+C 0x4145 la columna
+C 0x414C los nombres
+C 0x4150 sin que la interrupcion toque el VDP
+C 0x4152 desde ahi
+C 0x4156 la letra
+L 0x415D para_escribir  La VRAM, lista para escribir desde HL
+C 0x415D los dos bits altos, a 0
+C 0x4161 R#14, que solo esta en el MSX2
+C 0x4166 la mitad baja
+C 0x416A la mitad alta
+C 0x416B solo 14 bits
+C 0x416D para escribir
+L 0x4173 a_hiragana  El codigo de media anchura, que es de katakana, al dibujo de la hiragana que le toca
+C 0x4173 0xA6-0xAF: la o de complemento y las letras pequenas
+C 0x4177 desde el 0xB0, no
+C 0x417B son esas
+L 0x417D a_hiragana_1
+C 0x417D 0xB1-0xBF: de la a a la so
+C 0x4181 desde el 0xC0, no
+C 0x4185 son esas
+L 0x4187 a_hiragana_2
+C 0x4187 0xC0-0xDD: de la ta a la n
+C 0x418B los signos se quedan
+C 0x418F son esas
+L 0x4191 a_hiragana_igual  Lo demas, tal cual
+L 0x4192 a_hiragana_menos
+C 0x4192 su dibujo esta 32 antes
+L 0x4195 a_hiragana_mas
+C 0x4195 su dibujo esta 32 despues
+D 0x4198 0x4199 por_64  Un `add hl,hl` de mas delante de la rutina: HL por 64, si alguien entrara por aqui
+L 0x4199 por_32  HL por 32
+L 0x419F letra_a_maquina  La letra A y una espera, salvo que detras venga un signo, que va con ella
+C 0x419F escrita
+C 0x41A2 la que viene
+C 0x41A3 dakuten?
+C 0x41A7 handakuten?
+C 0x41AB si no, espera
+L 0x41AE letra_a_maquina_fin
+B 0x41AF ===== EL TEXTO DE LA PORTADA =====
+L 0x41AF presenta  Escribe el texto de HL letra a letra: 1 hiragana, 2 katakana, 3 pausa, 13 linea, 0 fin. Acarreo si se pulsa el espacio o un boton
+C 0x41AF columna 3, fila 11
+D 0x41B2 0x41B4 sitio_presenta  Columna 3, fila 11
+C 0x41B4 sin pausa la primera vez
+L 0x41B7 presenta_pausa  BC vueltas mirando los botones
+C 0x41B8 los mandos y el teclado
+C 0x41BB disparo?
+C 0x41C0 si: acarreo
+L 0x41C2 presenta_pausa_sigue
+C 0x41C3 una vuelta menos
+C 0x41C4 quedan?
+C 0x41C8 1 vuelta para la siguiente
+C 0x41CB la letra
+C 0x41CD el 0 acaba
+C 0x41CF 1?
+C 0x41D3 desde ahora, hiragana
+L 0x41D8 presenta_no_1
+C 0x41D8 2?
+C 0x41DD desde ahora, katakana
+L 0x41E2 presenta_no_2
+C 0x41E2 3?
+C 0x41E6 0x800 vueltas de pausa
+L 0x41EB presenta_no_3
+C 0x41EB fin de linea?
+C 0x41EF baja de linea
+L 0x41F4 presenta_letra
+C 0x41F4 la letra, con su espera
+L 0x41F9 baja_linea  Dos filas mas abajo: de la 11 a la 13, y pasada la 13 la interrupcion sube las lineas
+C 0x41F9 una espera
+C 0x41FC la fila
+C 0x41FF dos mas
+C 0x4201 guardada
+C 0x4205 columna 3
+C 0x420B se ha pasado de la 13?
+C 0x420F la orden 1 para la interrupcion
+C 0x4211 subir las lineas
+L 0x4214 baja_linea_espera
+C 0x4214 lo ha hecho?
+C 0x4218 no
+C 0x421A a la fila 13 otra vez
+C 0x421C guardada
+L 0x421F baja_linea_fin
+D 0x4220 0x4233 espera_larga  Sin llamar: otra espera, dos veces 0xC000 vueltas
+L 0x4233 espera  0x2000 vueltas
+C 0x4234 0x2000 vueltas
+L 0x4237 espera_vuelta
+C 0x4237 solo gasta tiempo
+C 0x4238 y otra vez
+C 0x4239 una menos
+C 0x423A quedan?
+B 0x4240 ===== BUSCA EL MSX-MUSIC =====
+L 0x4240 busca_fm  0x792A = la ranura del MSX-MUSIC, o 0xFF. El FM-PAC hay que encenderlo; el que va dentro del ordenador, no
+C 0x4240 "PAC2OPLL"
+C 0x4243 en alguna ranura?
+C 0x4246 su ranura
+C 0x4249 0xFF: no esta
+C 0x424C 0x7FF6 del FM-PAC
+C 0x424F la ranura
+C 0x4252 RDSLT: lo que hay
+C 0x4255 el bit 0 abre los puertos 0x7C y 0x7D
+C 0x425A WRSLT: abiertos
+C 0x425D listo
+L 0x425F busca_fm_interno
+C 0x425F "APRLOPLL"
+C 0x4262 en alguna ranura?
+C 0x4265 su ranura, o 0xFF
+L 0x4268 busca_fm_fin
+L 0x4269 busca_en_ranuras  Busca en todas las ranuras las letras de HL en 0x4018. A = la ranura, o 0xFF con acarreo
+C 0x4269 desde la ranura 0
+C 0x426D EXPTBL
+L 0x4270 busca_en_ranuras_otra
+C 0x4270 expandida?
+C 0x4271 la siguiente
+C 0x4272 el bit 7
+C 0x4276 no: mira esta
+C 0x4279 no es
+L 0x427B busca_en_ranuras_si
+C 0x427B la ranura
+C 0x427E sin acarreo
+L 0x4280 busca_en_ranuras_no
+C 0x4280 no esta
+L 0x4284 busca_en_ranuras_expandida
+C 0x4284 la ranura
+C 0x4287 con el bit de las expandidas
+C 0x428C sus cuatro
+L 0x428E busca_en_ranuras_sub
+C 0x428E mira esta
+C 0x4291 es
+C 0x4293 la ranura
+C 0x4296 la subranura siguiente
+C 0x429B las cuatro
+L 0x429D busca_en_ranuras_sigue
+C 0x429D la ranura
+C 0x42A0 sin la subranura
+C 0x42A2 era la 3?
+C 0x42A4 la ultima: no esta
+C 0x42A6 la siguiente
+L 0x42AC compara_ranura  Sin acarreo si la ranura de 0x792B tiene en 0x4018 las cuatro primeras letras de DE
+C 0x42AF DE = las letras
+C 0x42B0 donde lleva su nombre
+C 0x42B3 solo mira 4 de las 8
+L 0x42B5 compara_ranura_letra
+C 0x42B5 la ranura
+C 0x42BA RDSLT
+C 0x42BE lo que hay
+C 0x42BF lo que se busca
+C 0x42C0 igual?
+C 0x42C2 no
+C 0x42C4 la siguiente
+C 0x42C6 las cuatro
+C 0x42C8 es
+L 0x42CB compara_ranura_no
+C 0x42CB no es
+L 0x42CC compara_ranura_fin
+D 0x42D0 0x42D8 texto_aprl  "APRLOPLL", el del MSX-MUSIC de dentro del ordenador
+D 0x42D8 0x42E0 texto_pac2  "PAC2OPLL", el del FM-PAC
+B 0x42E0 ===== EL MENU =====
+L 0x42E0 lee_mandos  Los cursores y el espacio, juntos con el mando 1
+C 0x42E1 el teclado
+C 0x42E4 aparte
+C 0x42E5 el mando 1
+C 0x42E8 juntos
+L 0x42EB menu  Escribe las opciones de detras del call y deja elegir con arriba y abajo. A = la elegida (0-5). Cada opcion suena con su musica
+C 0x42EB HL = lo que sigue al call
+C 0x42EE E = cuantas opciones hay, menos una
+C 0x42F0 donde se empieza
+L 0x42F5 menu_opcion
+C 0x42F5 la letra
+C 0x42F7 fin de una opcion?
+C 0x42FB dos filas mas abajo
+C 0x42FD guardada
+C 0x4301 una opcion mas
+L 0x4304 menu_letra
+C 0x4304 el 0 acaba
+C 0x4307 la letra
+D 0x430C 0x430E primera_flecha  Columna y fila de la flecha en la primera opcion
+D 0x430E 0x4310 ultima_flecha  Y en la ultima
+L 0x4310 menu_elige
+C 0x4310 la fila de la ultima opcion
+C 0x4317 hay una musica por juego?
+C 0x431B no
+C 0x431D musica 0
+C 0x431F suena
+L 0x4322 elige_flecha
+C 0x4322 dos columnas a la izquierda
+C 0x4324 ahi va la flecha
+C 0x4328 la de la primera
+C 0x432C su columna...
+C 0x432D ...vale para la ultima
+C 0x4330 0x90: la flecha
+C 0x4332 pintada
+L 0x4335 menu_espera
+C 0x4335 los mandos y el teclado
+C 0x4339 nada
+C 0x433B arriba?
+C 0x433F abajo?
+C 0x4343 disparo?
+C 0x4347 A = la elegida
+C 0x434B sin acarreo
+L 0x434D menu_espera_otra
+L 0x434F menu_arriba
+C 0x434F donde esta la flecha
+C 0x4353 espacio
+C 0x4355 borrada
+C 0x4358 la elegida
+C 0x4359 es la primera?
+C 0x435D la de encima
+C 0x435E hay una musica por juego?
+C 0x4362 no
+C 0x4364 la elegida
+C 0x4365 su musica
+C 0x4367 suena
+L 0x436A menu_arriba_pinta
+C 0x436A dos filas mas arriba
+C 0x4370 0x90: la flecha
+C 0x4372 pintada
+L 0x4377 menu_a_la_ultima
+C 0x4377 de la primera a la ultima
+C 0x4378 hay una musica por juego?
+C 0x437C no
+C 0x437E la elegida
+C 0x437F su musica
+C 0x4381 suena
+L 0x4384 menu_a_la_ultima_pinta
+C 0x4384 donde va
+C 0x438C 0x90: la flecha
+C 0x438E pintada
+L 0x4393 menu_abajo
+C 0x4393 donde esta la flecha
+C 0x4397 espacio
+C 0x4399 borrada
+C 0x439C la elegida
+C 0x439D es la ultima?
+C 0x43A0 la de debajo
+C 0x43A1 hay una musica por juego?
+C 0x43A5 no
+C 0x43A7 la elegida
+C 0x43A8 su musica
+C 0x43AA suena
+L 0x43AD menu_abajo_pinta
+C 0x43AD dos filas mas abajo
+C 0x43B3 0x90: la flecha
+C 0x43B5 pintada
+L 0x43BB menu_a_la_primera
+C 0x43BB de la ultima a la primera
+C 0x43BD hay una musica por juego?
+C 0x43C1 no
+C 0x43C3 la elegida
+C 0x43C4 su musica
+C 0x43C6 suena
+L 0x43C9 menu_a_la_primera_pinta
+C 0x43C9 donde va
+C 0x43D1 0x90: la flecha
+C 0x43D3 pintada
+B 0x43D9 ===== EL LOGOTIPO DE NAMCO Y LA PORTADA =====
+L 0x43D9 portada  El logotipo de Namco, la portada con el texto que se escribe solo y el menu de los seis juegos
+C 0x43D9 las formas de los caracteres
+C 0x43DC a cero
+C 0x43DD 6 KB
+C 0x43E0 FILVRM
+C 0x43E3 los nombres
+C 0x43E6 el caracter 0xFF, vacio
+C 0x43E8 768
+C 0x43EB FILVRM
+C 0x43EE los 33 caracteres del logotipo
+C 0x43F1 264 bytes
+C 0x43F4 en el tercio de en medio, desde el 0
+C 0x43F7 a la VRAM
+C 0x43FA sus colores
+C 0x43FD 0x80: rojo
+C 0x43FF los 26 primeros caracteres
+C 0x4402 FILVRM
+C 0x4405 los demas
+C 0x4408 0xF0: blanco
+C 0x440A 6 caracteres
+C 0x440D FILVRM
+C 0x4410 13 caracteres
+C 0x4416 fila 9, columna 9
+C 0x4419 la mitad de arriba del logotipo
+C 0x441C otros 13
+C 0x4422 fila 10, columna 9
+C 0x4425 la de abajo
+C 0x4428 8 caracteres
+C 0x442E fila 12, columna 12
+C 0x4431 "PRESENTS"
+C 0x4434 a la vista
+C 0x4437 0x1000 vueltas, a lo sumo
+L 0x443A portada_espera
+C 0x443A los mandos y el teclado
+C 0x443D disparo?
+C 0x443F no espera mas
+C 0x4441 una menos
+C 0x4442 quedan?
+L 0x4446 portada_pinta
+C 0x4446 apagada
+C 0x4449 las formas del rotulo de arriba
+C 0x444C 0x600 bytes: los 64 ultimos son ya colores
+C 0x444F el primer tercio
+C 0x4452 a la VRAM
+C 0x4455 sus colores
+C 0x4458 0x600 bytes: los 64 ultimos son ya nombres
+C 0x445B el primer tercio
+C 0x445E a la VRAM
+C 0x4461 el juego de letras
+C 0x4464 256 letras
+C 0x4467 en el segundo tercio
+C 0x446A a la VRAM
+C 0x446D otra vez
+C 0x4473 en el tercero
+C 0x4476 a la VRAM
+C 0x4479 los colores de los dos tercios
+C 0x447C 0xF0: blanco
+C 0x447E 4 KB
+C 0x4481 FILVRM
+C 0x4484 los de 9 letras del tercero, desde la 0x10
+C 0x4487 0x80: rojo
+C 0x4489 72 bytes
+C 0x448C FILVRM
+C 0x448F los nombres
+C 0x4492 768
+C 0x4498 a la VRAM
+C 0x449B fuera los sprites
+C 0x449E las formas de los sprites
+C 0x44A1 donde las busca el VDP
+C 0x44A4 8 de 16x16
+C 0x44A7 a la VRAM
+C 0x44AA 8 sprites
+C 0x44AD la tabla de sprites
+C 0x44B0 32 bytes
+C 0x44B3 a la VRAM
+C 0x44B7 la cuenta del parpadeo, a 0
+C 0x44BB que parpadee PUSH SPACE KEY
+C 0x44C0 que las musicas se encadenen
+C 0x44C3 hay una musica por juego?
+C 0x44C7 no
+C 0x44C9 si: empieza por la primera, y siguen las otras cinco
+L 0x44CD portada_una_musica
+C 0x44CD no: la sexta, la de SHM, una y otra vez
+L 0x44CF portada_suena
+C 0x44CF suena
+C 0x44D2 a la vista
+L 0x44D5 portada_texto
+C 0x44D5 el texto
+C 0x44D8 letra a letra
+C 0x44DB han pulsado
+C 0x44DD dos lineas en blanco
+C 0x44E3 y desde el principio
+L 0x44E5 elige_juego
+C 0x44E5 apagada
+C 0x44E8 la musica 7: silencio
+C 0x44EA callado
+C 0x44EE sin parpadeo
+C 0x44F1 sin encadenar musicas
+C 0x44F4 en blanco
+C 0x44F7 fuera los sprites
+C 0x44FA los colores del primer tercio
+C 0x44FD 0xF0: blanco
+C 0x44FF 256 letras
+C 0x4502 FILVRM
+C 0x4505 el juego de letras
+C 0x450B en el primer tercio
+C 0x450E a la VRAM
+C 0x4511 hay una musica por juego?
+C 0x4515 si: la pone el menu
+C 0x4517 no: la musica 6
+C 0x4519 suena
+L 0x451C elige_juego_pinta
+C 0x451C a la vista
+C 0x451F columna 10, fila 2
+D 0x4522 0x4524 sitio_select  Columna 10, fila 2
+C 0x4524 "SELECT GAMES"
+D 0x4527 0x4534 texto_select  "SELECT GAMES"
+C 0x4534 columna 11, fila 19
+D 0x4537 0x4539 sitio_namco  Columna 11, fila 19
+C 0x4539 el logotipo pequeno, con sus 9 dibujos
+D 0x453C 0x4546 texto_namco  Los 9 dibujos del logotipo pequeno, 0x10-0x18
+L 0x4546 elige_juego_menu
+C 0x4546 columna 9, fila 5
+D 0x4549 0x454B sitio_menu  Columna 12, fila 5
+C 0x454B los seis juegos: A = el elegido
+D 0x454E 0x4578 texto_menu  Los seis juegos: PACMAN, GALAXIAN, MAPPY, DIG DUG, RALLY-X y SHM
+C 0x4579 la musica 7: silencio
+C 0x457B callado
+C 0x457E apagada
+C 0x4581 en blanco
+C 0x4584 columna 13, fila 10
+D 0x4587 0x4589 sitio_wait  Columna 13, fila 10
+C 0x4589 "WAIT!"
+D 0x458C 0x4592 texto_wait  "WAIT!"
+C 0x4592 columna 8, fila 12
+D 0x4595 0x4597 sitio_cargando  Columna 8, fila 12
+C 0x4597 "DISK LOADING NOW!"
+D 0x459A 0x45AC texto_cargando  "DISK LOADING NOW!"
+C 0x45AC a la vista
+C 0x45B0 lo que habia en H.TIMI
+C 0x45B3 en su sitio
+C 0x45B6 y su direccion
+C 0x45BD A = el juego
+C 0x45BE al cargador
+D 0x45C1 0x45C3 parado  Un `jr` a si mismo al que no se llega
+B 0x45C3 ===== DIBUJOS Y TEXTOS =====
+D 0x45C3 0x4DC3 letras  Las 256 letras, con hiragana y katakana, y el logotipo pequeno en las 0x10-0x18
+F 0x45C3 8
+D 0x4DC3 0x5383 portada_formas  Las 184 formas del rotulo de la portada
+F 0x4DC3 8
+D 0x5383 0x5943 portada_colores  Sus colores
+F 0x5383 8
+D 0x5943 0x5C43 portada_nombres  La pantalla de la portada, 24 filas de 32
+F 0x5943 32
+D 0x5C43 0x5D4B logo_formas  Los 33 caracteres del logotipo del principio
+F 0x5C43 8
+D 0x5D4B 0x5D58 logo_fila_1  La fila de arriba del logotipo
+D 0x5D58 0x5D65 logo_fila_2  La de abajo
+D 0x5D65 0x5D6D logo_presents  "PRESENTS"
+D 0x5D6D 0x5E6D sprites_formas  Las 8 formas de sprite de la portada, de 16x16
+F 0x5D6D 8
+D 0x5E6D 0x5E8D sprites_tabla  Los 8 sprites: Y, X, forma y color
+F 0x5E6D 4
+D 0x5E8D 0x6338 texto_presenta  La presentacion de los seis juegos, en japones de media anchura: 1 hiragana, 2 katakana, 3 pausa, 13 linea y 0 fin
+B 0x6338 ===== LA INTERRUPCION (H.TIMI) =====
+L 0x6338 cuadro  Escribe R#1, un tic del sonido, encadena las musicas, sube las lineas si se lo han pedido y hace parpadear PUSH SPACE KEY
+C 0x6340 el puerto de datos del VDP
+C 0x6344 el de ordenes
+C 0x6345 la copia de R#1
+C 0x6348 el valor
+C 0x634A registro 1
+C 0x634C escrito
+C 0x634E el sonido
+C 0x6351 hay una musica por juego?
+C 0x6355 no
+C 0x6357 se encadenan las musicas?
+C 0x635D se ha acabado la que sonaba?
+C 0x6363 apuntado
+C 0x6364 visto
+C 0x6367 la que sonaba
+C 0x636A la siguiente
+C 0x636B era la 5?
+C 0x636F a la 0
+L 0x6371 cuadro_la_siguiente
+C 0x6371 pedida
+L 0x6374 cuadro_a_la_orden
+L 0x6376 cuadro_repite
+C 0x6376 se ha acabado la que sonaba?
+C 0x637C apuntado
+C 0x6380 la misma
+C 0x6383 otra vez
+L 0x6386 cuadro_orden
+C 0x6386 le han pedido algo?
+C 0x638A si: hazlo
+C 0x638D parpadea el letrero?
+C 0x6391 si
+C 0x6395 ha pasado un cuadro
+L 0x63A1 orden_cuadro  La orden A - 1 de la tabla. Solo hay una
+C 0x63A1 desde 0
+C 0x63A2 HL = la orden
+C 0x63A5 dos bytes cada una
+C 0x63A6 la tabla
+C 0x63AB ya no esta pedida
+C 0x63AE HL = su rutina
+D 0x63B3 0x63B5 ordenes_cuadro  La unica: sube_lineas
+F 0x63B3 w1
+L 0x63B5 sube_lineas  Las filas 12 y 13 pasan a la 10 y la 11, y se borran
+C 0x63B5 fila 12, columna 3
+C 0x63B8 aqui
+C 0x63BB dos filas
+L 0x63BD sube_lineas_lee
+C 0x63BE 26 letras
+C 0x63C3 LDIRMV
+C 0x63C8 32 mas alla
+C 0x63CB la fila siguiente
+C 0x63CD y su sitio
+C 0x63D0 las dos
+C 0x63D2 fila 10, columna 3
+C 0x63D5 lo leido
+C 0x63D8 dos filas
+L 0x63DA sube_lineas_pone
+C 0x63DB 26 letras
+C 0x63E0 LDIRVM
+C 0x63E5 32 mas alla
+C 0x63E8 la fila siguiente
+C 0x63ED las dos
+C 0x63EF fila 12
+C 0x63F2 26 letras
+C 0x63F5 espacio
+C 0x63F7 FILVRM
+C 0x63FA fila 13
+C 0x6400 espacio
+C 0x6402 FILVRM
+L 0x6406 parpadea  PUSH SPACE KEY: 30 cuadros no y 30 si
+C 0x6406 la cuenta
+C 0x6409 un cuadro mas
+C 0x640B 30?
+C 0x640D se borra
+C 0x640F 60?
+C 0x6411 se escribe
+L 0x6414 parpadea_si
+C 0x6415 la cuenta, a 0
+C 0x6418 fila 17, columna 9
+C 0x641B "PUSH SPACE KEY"
+C 0x641E 14 letras
+C 0x6421 LDIRVM
+L 0x6424 parpadea_no
+C 0x6424 fila 17, columna 9
+C 0x6427 espacio
+C 0x6429 14
+C 0x642C FILVRM
+D 0x642F 0x643D texto_push  "PUSH SPACE KEY"
+B 0x643D ===== LOS MANDOS =====
+L 0x643D mandos_al_pulsar  A = los bits que solo valen en el momento de pulsar; borra lo leido antes
+C 0x6441 guardados
+C 0x6445 sin el ruido de las teclas
+C 0x6448 lo leido de los cuatro
+C 0x644B cuatro
+L 0x644D mandos_al_pulsar_otro
+C 0x644D a cero
+C 0x644F los cuatro
+L 0x6456 mando_1  El mando 1 en bits: 0 izquierda, 1 arriba, 2 derecha, 3 abajo, 4 y 5 los botones
+C 0x6459 el mando 1
+C 0x645B GTSTCK
+C 0x645E de rumbo a bits
+C 0x6462 el boton 1
+C 0x6464 GTTRIG
+C 0x6467 0xFF si esta pulsado
+C 0x646A disparo
+L 0x646C mando_1_b
+C 0x646C el boton 2
+C 0x646E GTTRIG
+C 0x6471 0xFF si esta pulsado
+C 0x6474 el otro
+L 0x6476 mando_1_fin
+C 0x6477 lo que habia antes
+C 0x647A solo lo que cambia
+D 0x6481 0x64AC mando_2  Sin llamar: lo mismo con el mando 2
+L 0x64AC teclado  Los cursores, el espacio, SHIFT y ESC, en los mismos bits
+C 0x64AF los cursores
+C 0x64B1 GTSTCK
+C 0x64B4 de rumbo a bits
+C 0x64B8 la fila 8
+C 0x64BA SNSMAT
+C 0x64BD el espacio
+C 0x64C1 disparo
+L 0x64C3 teclado_shift
+C 0x64C3 la fila 6
+C 0x64C5 SNSMAT
+C 0x64C8 SHIFT
+C 0x64CC el otro
+L 0x64CE teclado_esc
+C 0x64CE la fila 7
+C 0x64D0 SNSMAT
+C 0x64D3 ESC
+C 0x64D7 el bit 6
+L 0x64D9 teclado_fin
+C 0x64DA lo que habia antes
+C 0x64DD solo lo que cambia
+D 0x64E4 0x652D teclas_letras  Sin llamar: las mismas direcciones y botones con las teclas F, T, G y V (izquierda, arriba, derecha y abajo), X y Z
+L 0x652D rumbo_a_bits  El rumbo de GTSTCK (0-8) en bits
+C 0x652F HL = el rumbo
+C 0x6530 la tabla
+C 0x6534 sus bits
+D 0x6536 0x653F rumbos  Los bits de los 9 rumbos: nada, arriba, arriba y derecha, derecha...
+L 0x653F solo_al_pulsar  De los bits de 0x7925 deja solo los que acaban de pulsarse; los demas, tal cual
+C 0x653F lo de ahora
+C 0x6540 lo que ha cambiado
+C 0x6541 y esta pulsado
+C 0x6542 guardado para la proxima
+C 0x6543 los que valen solo al pulsar
+C 0x6546 esos
+C 0x6548 y los demas
+C 0x6549 al reves
+C 0x654A tal cual
+C 0x654B juntos
+L 0x654D snsmat  SNSMAT
+L 0x6550 gttrig  GTTRIG
+L 0x6553 gtstck  GTSTCK
+B 0x6556 ===== EL MOTOR DE SONIDO: SALIDA =====
+L 0x6556 fm_canal  Escribe E en el registro D + el canal de la voz, y guarda una copia
+C 0x6559 el canal de la voz
+C 0x655C el registro
+C 0x6560 las copias
+C 0x6564 copiado
+L 0x656E fm_copia  A = lo ultimo escrito en el registro D + el canal
+C 0x6570 el canal de la voz
+C 0x6573 el registro
+C 0x6577 las copias
+C 0x657B lo que hay
+L 0x657F fm_registro  El registro A del MSX-MUSIC = E
+L 0x6587 pide_sonido  Lo que se pida en A lo hace la interrupcion: 0x80-0x85 musicas, 0xFF silencio
+C 0x6588 pedido
+C 0x658C una variable que nadie lee
+L 0x6591 borra_sonido  Las variables del sonido, a cero
+C 0x6591 desde 0x7C32
+C 0x6597 367 bytes
+B 0x659F ===== EL MOTOR DE SONIDO: LAS VARIABLES DE CADA VOZ =====
+L 0x659F byte_pista  El byte siguiente de la musica o del efecto, segun 0x7D9E
+C 0x65A1 0 la musica, 1 el efecto
+C 0x65A6 dos bytes por puntero
+C 0x65A7 los punteros
+C 0x65AC por donde va
+C 0x65AF el byte
+C 0x65B0 el siguiente
+C 0x65B2 guardado
+L 0x65B8 canal_de_voz  A = el canal del chip de la voz de 0x7C40
+C 0x65B8 y cae en la siguiente
+L 0x65BB lee_voz  A = la variable HL de la voz de 0x7C40
+C 0x65BD la voz
+C 0x65C3 su sitio
+C 0x65C4 leida
+L 0x65C8 lee_voz_doble  BC = la variable de dos bytes HL de la voz
+C 0x65CB la voz
+C 0x65D0 dos bytes
+C 0x65D4 la mitad baja
+C 0x65D6 la alta
+L 0x65DA pon_voz  La variable HL de la voz = A
+C 0x65DC la voz
+C 0x65E2 su sitio
+C 0x65E3 puesta
+L 0x65E7 pon_voz_doble  La variable de dos bytes HL de la voz = BC
+C 0x65EA la voz
+C 0x65EF dos bytes
+C 0x65F3 la mitad baja
+C 0x65F5 la alta
+L 0x65F9 sube_voz  Suma 1 a la variable HL de la voz
+C 0x65FC uno mas
+L 0x65FF baja_voz  Le resta 1
+C 0x6602 uno menos
+B 0x6605 ===== EL MOTOR DE SONIDO: UN TIC =====
+L 0x6605 tic  Lo llama la interrupcion: atiende lo pedido y hace un tic
+C 0x6606 lo que han pedido
+C 0x660A atendido
+L 0x6611 tic_orden  A: 0xFF calla, 0 nada nuevo, 1-0x7F un efecto, 0x80 en adelante una musica
+C 0x6614 callar?
+C 0x6618 algo nuevo?
+C 0x6619 a empezarlo
+C 0x661C suena la musica?
+C 0x6622 tiene que volver a empezar? (aqui nadie lo pide)
+C 0x6628 su principio
+C 0x662B desde ahi
+C 0x662E lo que suena
+C 0x6632 la musica
+C 0x6637 suena
+C 0x663A sus voces
+L 0x663D tic_pistas
+C 0x663D las notas
+C 0x6640 los volumenes del PSG
+L 0x6643 tic_fin
+L 0x6647 calla  Las voces de la musica y las del efecto, calladas
+C 0x6648 no suena nada
+C 0x664B la musica
+C 0x6650 acabada
+C 0x6653 el efecto
+C 0x6658 acabado
+L 0x665D empieza  Un efecto (1-0x7F) o una musica (bit 7). Este menu no tiene efectos
+C 0x665D musica?
+C 0x6661 desde 0
+C 0x6665 dos bytes cada uno
+C 0x6666 la tabla
+C 0x6669 el suyo
+C 0x666D por donde va
+C 0x6671 lo que suena
+C 0x6675 un efecto
+C 0x6678 al siguiente tic
+C 0x667E ritmo 50
+C 0x6684 las voces 7, 8 y 9
+L 0x6689 empieza_efecto_voz
+C 0x6689 lista
+C 0x668F la siguiente
+C 0x6691 hasta la 9
+L 0x6696 empieza_musica  La musica A - 0x80
+C 0x6696 cual es, para encadenar la siguiente
+C 0x6699 sin el bit 7
+C 0x669E dos bytes cada una
+C 0x669F la tabla
+C 0x66A2 la suya
+C 0x66A6 por donde va
+C 0x66AA el principio
+C 0x66AE lo que suena
+C 0x66B2 la musica
+C 0x66B5 al siguiente tic
+C 0x66BB ritmo 50, hasta que la pista diga otro
+C 0x66C1 hay MSX-MUSIC?
+C 0x66C5 si: su ritmo
+C 0x66C9 sin repetir
+C 0x66CC no se ha acabado
+C 0x66D0 suena
+L 0x66D3 voces_musica  Las 7 voces de la musica
+C 0x66D4 desde la 0
+L 0x66D7 voces_musica_voz
+C 0x66D7 lista
+C 0x66DD la siguiente
+C 0x66DF hasta la 6
+L 0x66E4 prepara_voz  La voz sin envolvente, vibrato, deslizamiento ni tremolo, y sin transporte
+C 0x66E4 sin adornos
+C 0x66E8 el transporte
+L 0x66EE prepara_fm  El MSX-MUSIC con los tambores en marcha
+C 0x66EE registro 0x0E
+C 0x66F0 el modo de tambores
+C 0x66F6 la copia
+C 0x66F9 los tonos de los tambores: 0x17
+C 0x6700 y 0x18
+L 0x6704 pistas  Un tic del efecto y otro de la musica, si suenan
+C 0x6704 lo que suena
+C 0x6707 bit 0: el efecto
+C 0x670C el efecto
+C 0x6711 su tic
+L 0x6714 pistas_musica
+C 0x6715 bit 1: la musica
+C 0x6718 lo que falta para seguir leyendo
+C 0x671B el ritmo
+C 0x6720 menos el ritmo
+C 0x6725 todavia no
+C 0x6727 la musica
+C 0x672C lee hasta la espera siguiente
+C 0x6730 mas lo que sobraba
+L 0x6735 efecto_tic  Lo mismo con el efecto
+C 0x6735 lo que falta para seguir leyendo
+C 0x6738 el ritmo
+C 0x673E menos el ritmo
+C 0x6743 todavia no
+C 0x6745 el efecto
+C 0x674A lee hasta la espera siguiente
+C 0x674E mas lo que sobraba
+B 0x6753 ===== EL MOTOR DE SONIDO: LA PISTA =====
+L 0x6753 lee_pista  Lee notas y ordenes hasta una espera (0xC0), que deja en DE: 0xFE el fin, 0x80 + voz y nota, 0xF1-0xFA ordenes
+C 0x6753 el byte siguiente
+C 0x6756 el fin?
+C 0x675C los dos bits altos
+C 0x675E una orden?
+C 0x6763 la voz
+C 0x6765 de la musica o del efecto?
+C 0x676B las del efecto empiezan en la 7
+L 0x676D lee_pista_nota
+C 0x676D como estaba
+C 0x676E la voz
+C 0x6771 la nota
+C 0x6774 0x3F: callar la voz
+C 0x6779 dos octavas mas arriba
+C 0x677C el transporte
+C 0x6782 sumado
+C 0x6783 que suene
+C 0x6786 y sigue leyendo
+L 0x6788 lee_pista_orden
+C 0x6789 la orden
+C 0x678B 0xC0: esperar
+C 0x678D 0xF1: el ritmo
+C 0x6791 0xF2: el instrumento
+C 0x6795 0xF3 en adelante: un valor para una voz
+C 0x679A dos bytes cada una
+C 0x679B que variable cambia
+C 0x679F HL = la variable
+C 0x67A3 la voz y el valor
+D 0x67A8 0x67B8 variables_orden  La variable que cambia cada orden, de la 0xF3 a la 0xFA: volumen, transporte, una que nadie lee, canal, tres que nadie lee y el acento
+F 0x67A8 w1
+L 0x67B8 orden_espera  0xC0 n: la espera, n x 64, en DE
+C 0x67B8 cuanto
+C 0x67BB n x 256
+C 0x67BE entre 4
+C 0x67C6 en DE
+L 0x67C8 orden_ritmo  0xF1: lo que se resta en cada tic, dos bytes
+C 0x67C8 el de la musica
+C 0x67CB o el del efecto?
+C 0x67D1 el del efecto
+L 0x67D3 orden_ritmo_pone
+C 0x67D3 la mitad baja
+C 0x67D8 la alta
+L 0x67DF orden_instrumento  0xF2: el instrumento de una voz. Con el PSG, ademas, sus adornos
+C 0x67DF el instrumento
+C 0x67E2 la voz y el numero
+C 0x67E5 de la musica?
+C 0x67EB hay MSX-MUSIC?
+C 0x67F1 si: basta con el numero
+L 0x67F4 voz_y_valor  La variable HL de la voz del byte siguiente = el otro byte
+C 0x67F4 la voz
+C 0x67F8 de la musica?
+C 0x67FE las del efecto empiezan en la 7
+L 0x6802 voz_y_valor_pone
+C 0x6803 la voz
+C 0x6806 el valor
+B 0x680C ===== EL MOTOR DE SONIDO: LOS INSTRUMENTOS DEL PSG =====
+L 0x680C instrumento  Los adornos del instrumento de la voz: ordenes de la tabla 0x6831 hasta un 0
+C 0x680C sin los de antes
+C 0x680F el instrumento
+C 0x6818 dos bytes cada uno
+C 0x6819 la tabla
+C 0x681D DE = sus ordenes
+L 0x6820 instrumento_orden
+C 0x6820 la orden
+C 0x6826 dos bytes cada una
+C 0x6827 la tabla
+C 0x682B su rutina
+D 0x6831 0x683B ordenes_instrumento  0 el fin (vuelve a la pista), 1 la envolvente, 2 el vibrato, 3 el deslizamiento y 4 el tremolo
+F 0x6831 w1
+L 0x683B inst_envolvente  Orden 1: una de las 16 envolventes, segun el volumen de la voz
+C 0x683C en marcha
+C 0x6842 cual es
+C 0x6849 tres bytes cada una
+C 0x684B la tabla
+C 0x684F B = la fuerza del ataque
+C 0x6852 el volumen de la voz
+C 0x6858 hasta donde sube
+C 0x6861 16 por fuerza
+C 0x6868 mas el volumen
+C 0x6869 la tabla de volumenes
+C 0x686D el volumen de salida
+C 0x686E guardado
+C 0x6875 tics de cada paso de la subida
+C 0x687F tics de cada paso de la bajada
+L 0x6888 inst_vibrato  Orden 2: retraso, tics por paso y pasos
+C 0x6889 en marcha
+C 0x688F el retraso
+C 0x6897 los tics
+C 0x689F los pasos
+L 0x68AA inst_desliza  Orden 3: cada cuantos tics y cuanto baja el periodo. Ningun instrumento la usa
+C 0x68AB en marcha
+C 0x68B1 cada cuantos tics
+C 0x68B9 cuanto
+L 0x68C4 inst_tremolo  Orden 4: retraso, tics por paso y pasos
+C 0x68C5 en marcha
+C 0x68CB el retraso
+C 0x68D3 los tics
+C 0x68DB los pasos
+L 0x68E6 sin_adornos  La voz sin envolvente, vibrato, deslizamiento ni tremolo
+C 0x68E6 0xFF: no hay
+B 0x6900 ===== EL MOTOR DE SONIDO: ACABAR Y CALLAR =====
+L 0x6900 fin_pista  Se acaba el efecto o la musica: sus voces, calladas
+C 0x6900 era el efecto?
+C 0x6907 lo que suena
+C 0x690B sin el efecto
+C 0x690E sus voces, desde la 7
+L 0x6913 fin_efecto_voz
+C 0x6913 callada
+C 0x6919 la siguiente
+C 0x691B hasta la 9
+L 0x6920 fin_musica
+C 0x6920 lo que suena
+C 0x6924 sin la musica
+C 0x6928 no suena
+C 0x692B desde la voz 0
+C 0x692F para encadenar la siguiente
+L 0x6932 fin_musica_voz
+C 0x6932 callada
+C 0x6938 la siguiente
+C 0x693A hasta la 6
+L 0x693F orden_calla  La nota 0x3F: la voz calla
+C 0x693F callada
+C 0x6942 y sigue leyendo
+L 0x6945 calla_voz  La voz marcada como callada, y su canal del MSX-MUSIC sin tecla o el del PSG a cero
+C 0x6945 1: calla
+C 0x694D el efecto va siempre por el PSG
+C 0x6953 hay MSX-MUSIC?
+C 0x6959 el canal
+C 0x695C los tambores no se callan
+C 0x695F el registro 0x20 + canal
+C 0x6961 lo que tiene
+C 0x6964 sin la tecla
+C 0x6967 escrito
+L 0x696A calla_voz_psg
+C 0x696A el canal
+C 0x696D el PSG solo tiene tres
+C 0x6970 su volumen
+C 0x6972 a cero
+C 0x6977 callado
+B 0x697A ===== EL MOTOR DE SONIDO: UNA NOTA =====
+L 0x697A nota  La nota A en la voz: al PSG o al MSX-MUSIC
+C 0x697A la nota
+C 0x697E la voz ya no calla
+C 0x6984 el efecto va siempre por el PSG
+C 0x698A hay MSX-MUSIC?
+C 0x698E si: por alli
+L 0x6990 nota_psg  Por el PSG: el periodo, y los adornos desde el principio
+C 0x6990 el canal
+C 0x6993 el PSG solo tiene tres
+C 0x6996 los adornos, a empezar
+C 0x6999 la nota
+C 0x699E dos bytes por periodo
+C 0x699F los periodos
+C 0x69A4 el canal
+C 0x69A7 sus dos registros
+C 0x69AA C = la mitad baja
+C 0x69AC escrita
+C 0x69AF el registro siguiente
+C 0x69B1 B = la mitad alta
+C 0x69B2 escrita
+C 0x69B5 el periodo que suena
+C 0x69BB el volumen
+C 0x69C2 el canal
+C 0x69C5 su volumen
+L 0x69C7 psg_registro  El registro A del PSG = E
+L 0x69CF adornos_a_cero  Los adornos que tenga la voz vuelven a empezar
+C 0x69CF la envolvente
+C 0x69D5 0xFF: no tiene
+C 0x69D9 desde el principio
+L 0x69DC adornos_vibrato
+C 0x69DC el vibrato
+C 0x69E2 0xFF: no tiene
+C 0x69E6 desde el principio
+L 0x69E9 adornos_desliza
+C 0x69E9 el deslizamiento
+C 0x69EF 0xFF: no tiene
+C 0x69F3 desde el principio
+L 0x69F6 adornos_tremolo
+C 0x69F6 el tremolo
+C 0x69FC 0xFF: no tiene
+C 0x69FF desde el principio
+L 0x6A02 nota_fm  Por el MSX-MUSIC: el tono, la tecla suelta y pulsada, y el instrumento con su volumen
+C 0x6A02 el canal
+C 0x6A05 el 6 son los tambores
+C 0x6A09 la nota
+C 0x6A0E dos bytes cada una
+C 0x6A0F su octava y su grado
+C 0x6A13 B = la octava
+C 0x6A15 el grado
+C 0x6A18 dos bytes cada uno
+C 0x6A19 los tonos de una octava
+C 0x6A1D la mitad baja
+C 0x6A1F el registro 0x10 + canal
+C 0x6A22 escrito
+C 0x6A25 la mitad alta
+C 0x6A26 la octava, en los bits 1-3
+C 0x6A28 juntas
+C 0x6A2A el registro 0x20 + canal
+C 0x6A2D con la tecla suelta
+C 0x6A31 la tecla
+C 0x6A33 el registro 0x20 + canal
+C 0x6A36 y pulsada
+C 0x6A39 el instrumento
+C 0x6A3F en los cuatro bits altos
+C 0x6A48 el volumen
+C 0x6A4F mas el acento de esta nota
+C 0x6A56 de 0 a 15
+C 0x6A5A el acento vale para una sola nota
+C 0x6A5D el chip atenua: 15 menos el volumen
+C 0x6A60 con el instrumento
+C 0x6A61 el registro 0x30 + canal
+C 0x6A64 escrito
+L 0x6A67 tambor  La voz 6: cinco notas son los cinco tambores
+C 0x6A67 el volumen, en B y en C
+C 0x6A6A la nota
+C 0x6A6D sin las dos octavas de mas
+C 0x6A6F desde la 9
+C 0x6A74 dos bytes cada uno
+C 0x6A75 su rutina
+D 0x6A7E 0x6A88 tambores  Las rutinas de los cinco: bombo, caja, tom, plato y charles
+F 0x6A7E w1
+L 0x6A88 tambor_bombo
+C 0x6A88 su bit, a 0
+C 0x6A8A y a 1
+C 0x6A8C suelto y pulsado
+C 0x6A8F su volumen
+C 0x6A90 el registro 0x36
+L 0x6A95 tambor_caja
+C 0x6A95 su bit, a 0
+C 0x6A97 y a 1
+C 0x6A99 suelta y pulsada
+C 0x6A9C el volumen que comparte con el charles
+C 0x6AA0 el del otro se queda
+C 0x6AA4 su volumen
+C 0x6AA5 el registro 0x37
+L 0x6AAA tambor_tom
+C 0x6AAA su bit, a 0
+C 0x6AAC y a 1
+C 0x6AAE suelto y pulsado
+C 0x6AB1 el volumen que comparte con el plato
+C 0x6AB5 el del otro se queda
+C 0x6AB9 su volumen
+C 0x6ABA el registro 0x38
+L 0x6ABF tambor_plato
+C 0x6ABF su bit, a 0
+C 0x6AC1 y a 1
+C 0x6AC3 suelto y pulsado
+C 0x6AC6 el volumen que comparte con el tom
+C 0x6ACA el del otro se queda
+C 0x6ACE su volumen
+C 0x6ACF el registro 0x38
+L 0x6AD4 tambor_charles
+C 0x6AD4 su bit, a 0
+C 0x6AD6 y a 1
+C 0x6AD8 suelto y pulsado
+C 0x6ADB el volumen que comparte con la caja
+C 0x6ADF el del otro se queda
+C 0x6AE3 su volumen
+C 0x6AE4 el registro 0x37
+L 0x6AE9 tambor_volumen  15 menos el volumen con su acento: en C, y en los bits altos de B
+C 0x6AE9 el volumen
+C 0x6AF0 mas el acento
+C 0x6AF7 de 0 a 15
+C 0x6AFB el acento, a cero
+C 0x6B00 el chip atenua
+C 0x6B03 en C
+C 0x6B04 en los cuatro bits altos
+C 0x6B0C en B
+L 0x6B0E tambor_toca  El registro 0x0E sin el bit de D y luego con el de E
+C 0x6B0E la copia del registro 0x0E
+C 0x6B12 suelto
+C 0x6B17 el registro 0x0E
+C 0x6B19 escrito
+C 0x6B1E y pulsado
+C 0x6B20 el registro 0x0E
+B 0x6B25 ===== EL MOTOR DE SONIDO: LOS ADORNOS, SOLO EN EL PSG =====
+L 0x6B25 adornos  Un tic de envolvente, vibrato, deslizamiento y tremolo de cada voz del PSG que suene
+C 0x6B25 hay MSX-MUSIC?
+C 0x6B29 si: la musica no los necesita
+C 0x6B2C desde la voz 0
+L 0x6B2F adornos_musica
+C 0x6B2F calla?
+C 0x6B38 la envolvente
+C 0x6B3B el vibrato
+C 0x6B3E el deslizamiento
+C 0x6B41 el tremolo
+L 0x6B44 adornos_musica_otra
+C 0x6B47 la siguiente
+C 0x6B49 tres voces
+L 0x6B4F adornos_efecto
+C 0x6B4F suena un efecto?
+C 0x6B55 desde la voz 7
+L 0x6B5A adornos_efecto_voz
+C 0x6B5A calla?
+C 0x6B63 la envolvente
+C 0x6B66 el vibrato
+C 0x6B69 el deslizamiento
+C 0x6B6C el tremolo
+L 0x6B6F adornos_efecto_otra
+C 0x6B72 la siguiente
+C 0x6B74 hasta la 9
+L 0x6B79 envolvente  Sube paso a paso hasta el volumen y luego baja hasta 0
+C 0x6B79 en que tramo va
+C 0x6B7F subiendo?
+C 0x6B83 bajando?
+C 0x6B87 el primer tic: el volumen de salida
+C 0x6B8D puesto
+C 0x6B93 y al PSG
+C 0x6B96 al tramo de subir
+C 0x6B9D la cuenta de tics
+L 0x6BA3 envolvente_sube
+C 0x6BA3 tics de cada paso
+C 0x6BAA uno mas
+C 0x6BB0 toca?
+C 0x6BB3 la cuenta, a cero
+C 0x6BB6 un paso mas de volumen
+C 0x6BBD al PSG
+C 0x6BC0 hasta donde
+C 0x6BC6 ha llegado?
+C 0x6BC8 si: a bajar
+L 0x6BCE envolvente_baja
+C 0x6BCE tics de cada paso
+C 0x6BD5 los que lleva
+C 0x6BDB uno mas
+C 0x6BDF toca?
+C 0x6BE2 la cuenta, a cero
+C 0x6BE5 el volumen
+C 0x6BEB ya es 0?
+C 0x6BED un paso menos
+L 0x6BF1 volumen_psg  El volumen A, al canal de la voz
+C 0x6BF4 de 0 a 15
+C 0x6BF7 el canal
+C 0x6BFA su registro de volumen
+L 0x6C05 vibrato  Tras el retraso, el periodo sube unos pasos y los vuelve a bajar
+C 0x6C05 en que tramo va
+C 0x6C0B en el retraso?
+C 0x6C0F subiendo?
+C 0x6C13 bajando?
+C 0x6C17 el primer tic: el retraso
+C 0x6C1D a la cuenta
+C 0x6C26 y a esperarlo
+L 0x6C29 vibrato_retraso
+C 0x6C2C un tic menos
+C 0x6C30 todavia
+C 0x6C31 a subir
+C 0x6C37 los tics de cada paso
+C 0x6C3D a la cuenta
+C 0x6C44 ningun paso dado
+L 0x6C4A vibrato_sube
+C 0x6C4D un tic menos
+C 0x6C51 todavia
+C 0x6C52 los tics de cada paso
+C 0x6C58 a la cuenta
+C 0x6C5E el periodo
+C 0x6C64 uno mas
+C 0x6C65 guardado
+C 0x6C68 al PSG
+C 0x6C6B un paso mas
+C 0x6C72 cuantos son
+C 0x6C78 todos?
+C 0x6C7B si: a cero
+C 0x6C81 y a bajar
+L 0x6C87 vibrato_baja
+C 0x6C8A un tic menos
+C 0x6C8E todavia
+C 0x6C8F los tics de cada paso
+C 0x6C95 a la cuenta
+C 0x6C9B el periodo
+C 0x6CA1 uno menos
+C 0x6CA2 guardado
+C 0x6CA5 al PSG
+C 0x6CA8 un paso mas
+C 0x6CAF cuantos son
+C 0x6CB5 todos?
+C 0x6CB8 si: a cero
+C 0x6CBE y a subir otra vez
+L 0x6CC4 desliza  Cada tantos tics baja el periodo. No se usa: ningun instrumento lleva la orden 3
+C 0x6CC4 en marcha?
+C 0x6CCE el primer tic: cada cuantos
+C 0x6CD4 a la cuenta
+C 0x6CDD en marcha
+L 0x6CE0 desliza_tic
+C 0x6CE3 un tic menos
+C 0x6CE7 todavia
+C 0x6CE8 cada cuantos
+C 0x6CEE a la cuenta
+C 0x6CF4 cuanto
+C 0x6CFA el periodo
+C 0x6D00 lo que se quita
+C 0x6D02 sumado, con el signo cambiado
+C 0x6D08 guardado
+L 0x6D0B periodo_psg  El periodo BC, al canal de la voz
+C 0x6D0B el canal
+C 0x6D0E sus dos registros
+C 0x6D0F la mitad baja
+C 0x6D17 el siguiente
+C 0x6D18 la mitad alta
+L 0x6D1F tremolo  Tras el retraso, el volumen baja unos pasos y los vuelve a subir
+C 0x6D1F en que tramo va
+C 0x6D25 en el retraso?
+C 0x6D29 bajando?
+C 0x6D2D subiendo?
+C 0x6D31 el primer tic: el retraso
+C 0x6D37 a la cuenta
+C 0x6D40 y a esperarlo
+L 0x6D43 tremolo_retraso
+C 0x6D46 un tic menos
+C 0x6D4A todavia
+C 0x6D4B a bajar
+C 0x6D51 los tics de cada paso
+C 0x6D57 a la cuenta
+C 0x6D5E ningun paso dado
+L 0x6D64 tremolo_baja
+C 0x6D67 un tic menos
+C 0x6D6B todavia
+C 0x6D6C los tics de cada paso
+C 0x6D72 a la cuenta
+C 0x6D78 el volumen
+C 0x6D7E ya es 0?
+C 0x6D81 uno menos
+C 0x6D85 al PSG
+L 0x6D88 tremolo_baja_paso
+C 0x6D88 un paso mas
+C 0x6D8F cuantos son
+C 0x6D95 todos?
+C 0x6D98 si: a cero
+C 0x6D9E y a subir
+L 0x6DA4 tremolo_sube
+C 0x6DA7 un tic menos
+C 0x6DAB todavia
+C 0x6DAC los tics de cada paso
+C 0x6DB2 a la cuenta
+C 0x6DB8 el volumen
+C 0x6DBE ya es 15?
+C 0x6DC2 uno mas
+C 0x6DC6 al PSG
+L 0x6DC9 tremolo_sube_paso
+C 0x6DC9 un paso mas
+C 0x6DD0 cuantos son
+C 0x6DD6 todos?
+C 0x6DD9 si: a cero
+C 0x6DDF y a bajar otra vez
+B 0x6DE5 ===== TABLAS DEL SONIDO =====
+D 0x6DE5 0x6EA5 notas_fm  Las 96 notas del MSX-MUSIC: octava y grado
+F 0x6DE5 24
+D 0x6EA5 0x6EBD tonos_fm  Los tonos de los 12 grados
+F 0x6EA5 w12
+D 0x6EBD 0x6F7D periodos  Los periodos del PSG de las mismas 96 notas
+F 0x6EBD w12
+D 0x6F7D 0x707D volumenes  Volumen de salida por la fuerza de la envolvente (16) y el volumen de la voz (16)
+F 0x6F7D 16
+D 0x707D 0x709D instrumentos  Los 16 instrumentos
+F 0x707D w8
+D 0x709D 0x70CD envolventes  Las 16 envolventes: fuerza, tics de cada paso de la subida y de la bajada
+F 0x709D 3
+D 0x70CD 0x717D instrumentos_ordenes  Las ordenes de los 16, 11 bytes cada uno. Los 16 son iguales: envolvente 0, vibrato 8-2-2 y tremolo 8-2-2
+F 0x70CD 11
+D 0x717D 0x718D musicas  Las ocho musicas; la 7 esta la primera en memoria
+F 0x717D w8
+D 0x718D 0x719F musica_7  El silencio: calla las tres voces y termina
+D 0x719F 0x72C2 musica_0  La de Pac-Man, y la primera de la portada con la N apretada
+D 0x72C2 0x7419 musica_1  La de Galaxian
+D 0x7419 0x75A4 musica_2  La de Mappy
+D 0x75A4 0x76C7 musica_3  La de Dig Dug
+D 0x76C7 0x77A7 musica_4  La de Rally-X
+D 0x77A7 0x783E musica_5  La de SHM; sin la N, la de la portada
+D 0x783E 0x7920 musica_6  La del menu sin la N
+B 0x7920 ===== VARIABLES Y RESTOS =====
+D 0x7920 0x7C32 variables  Las variables del menu y, desde 0x7932, las dos filas que suben
+D 0x7C32 0x7DA1 variables_sonido  Las del sonido: punteros y cuentas, y una tabla de 10 voces por variable (7 de la musica y 3 del efecto)
+D 0x7DA1 0x8C32 hueco  Ceros. La pila acaba en 0x8C31
+D 0x8C32 0xA000 resto_format  5.070 bytes del FORMAT 4.10 de MS-DOS de un NEC PC-98: codigos de pantalla, "A:\IO.SYS", "A:\MSDOS.SYS", "A:\COMMAND.COM" y sus mensajes en japones (Shift-JIS). Se cargan con el menu y nadie los usa
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x4028 apunta_la_n: 0x7920 = 1 si la N estaba apretada al arrancar
+C 0x4042 0xFD9F H.TIMI
+C 0x40db texto_sigue
+C 0x40f3 letra_dakuten_no
+C 0x410c letra_normal
+C 0x4115 0x792F columna donde se escribe
+C 0x412c letra_columna
+C 0x415e a_vdp: A por el puerto de ordenes del VDP
+C 0x4163 a_vdp: A por el puerto de ordenes del VDP
+C 0x4167 a_vdp: A por el puerto de ordenes del VDP
+C 0x416f a_vdp: A por el puerto de ordenes del VDP
+C 0x4175 a_hiragana_1
+C 0x4179 a_hiragana_1
+C 0x417f a_hiragana_2
+C 0x4183 a_hiragana_2
+C 0x4189 a_hiragana_igual: Lo demas, tal cual
+C 0x418d a_hiragana_igual: Lo demas, tal cual
+C 0x4199 x2
+C 0x419a x4
+C 0x419b x8
+C 0x419c x16
+C 0x419d x2
+C 0x41a5 letra_a_maquina_fin
+C 0x41a9 letra_a_maquina_fin
+C 0x41bd presenta_pausa_sigue
+C 0x41c6 presenta_pausa: BC vueltas mirando los botones
+C 0x41d1 presenta_no_1
+C 0x41d6 presenta_pausa: BC vueltas mirando los botones
+C 0x41da presenta_no_2
+C 0x41e0 presenta_pausa: BC vueltas mirando los botones
+C 0x41e4 presenta_no_3
+C 0x41e9 presenta_pausa: BC vueltas mirando los botones
+C 0x41ed presenta_letra
+C 0x41f2 presenta_pausa: BC vueltas mirando los botones
+C 0x41f7 presenta_pausa: BC vueltas mirando los botones
+C 0x4207 0x792F columna donde se escribe
+C 0x420d baja_linea_fin
+C 0x423c espera_vuelta
+C 0x424a busca_fm_interno
+C 0x426a 0x792B la ranura que se mira
+C 0x4274 busca_en_ranuras_expandida
+C 0x4289 0x792B la ranura que se mira
+C 0x4298 0x792B la ranura que se mira
+C 0x42a7 0x792B la ranura que se mira
+C 0x42aa busca_en_ranuras_otra
+C 0x42c9 compara_ranura_fin
+C 0x42f9 menu_letra
+C 0x4302 menu_opcion
+C 0x430a menu_opcion
+C 0x433d menu_arriba
+C 0x4341 menu_abajo
+C 0x4345 menu_espera_otra
+C 0x434d menu_espera
+C 0x435b menu_a_la_ultima
+C 0x436c 0x792F columna donde se escribe
+C 0x4375 menu_espera
+C 0x4388 0x792F columna donde se escribe
+C 0x4391 menu_espera
+C 0x439e menu_a_la_primera
+C 0x43af 0x792F columna donde se escribe
+C 0x43b8 menu_espera
+C 0x43cd 0x792F columna donde se escribe
+C 0x43d6 menu_espera
+C 0x4444 portada_espera
+C 0x44cb portada_suena
+C 0x44e0 baja_linea: Dos filas mas abajo
+C 0x635b cuadro_a_la_orden
+C 0x6361 cuadro_a_la_orden
+C 0x636d cuadro_la_siguiente
+C 0x6374 cuadro_orden
+C 0x637a cuadro_orden
+C 0x637d 0x7921 la musica se ha acabado
+C 0x63b2 salta
+C 0x6468 mando_1_b
+C 0x6472 mando_1_fin
+C 0x64bf teclado_shift
+C 0x64ca teclado_esc
+C 0x64d5 teclado_fin
+C 0x654d SNSMAT
+C 0x6550 GTTRIG
+C 0x6553 GTSTCK
+C 0x6565 registro del MSX-MUSIC
+C 0x6568 su valor
+C 0x6580 registro del MSX-MUSIC
+C 0x6583 su valor
+C 0x65f9 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x65fd pon_voz: La variable HL de la voz = A
+C 0x65ff lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6603 pon_voz: La variable HL de la voz = A
+C 0x660c tic_orden: A
+C 0x6616 calla: Las voces de la musica y las del efecto, calladas
+C 0x6620 tic_pistas
+C 0x6626 tic_pistas
+C 0x664d 0x7D9E 0 la musica, 1 el efecto
+C 0x6655 0x7D9E 0 la musica, 1 el efecto
+C 0x665b tic_fin
+C 0x665f empieza_musica: La musica A - 0x80
+C 0x667b 0x7C3A lo que falta para el efecto
+C 0x6681 0x7C3E el ritmo del efecto
+C 0x6686 0x7C40 la voz
+C 0x668c 0x7C40 la voz
+C 0x6693 empieza_efecto_voz
+C 0x66b8 0x7C38 lo que falta para la musica
+C 0x66be 0x7C3C el ritmo de la musica
+C 0x66da 0x7C40 la voz
+C 0x66e1 voces_musica_voz
+C 0x66eb pon_voz: La variable HL de la voz = A
+C 0x66f2 fm_registro: El registro A del MSX-MUSIC = E
+C 0x66fd fm_registro: El registro A del MSX-MUSIC = E
+C 0x6701 fm_registro: El registro A del MSX-MUSIC = E
+C 0x670a pistas_musica
+C 0x670e 0x7D9E 0 la musica, 1 el efecto
+C 0x671f sin acarreo
+C 0x6722 0x7C38 lo que falta para la musica
+C 0x6729 0x7D9E 0 la musica, 1 el efecto
+C 0x6731 0x7C38 lo que falta para la musica
+C 0x673d sin acarreo
+C 0x6740 0x7C3A lo que falta para el efecto
+C 0x6747 0x7D9E 0 la musica, 1 el efecto
+C 0x674f 0x7C3A lo que falta para el efecto
+C 0x6758 fin_pista: Se acaba el efecto o la musica
+C 0x6760 lee_pista_orden
+C 0x6769 lee_pista_nota
+C 0x6776 orden_calla: La nota 0x3F
+C 0x677f lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x67a6 lee_pista: Lee notas y ordenes hasta una espera
+C 0x67cf orden_ritmo_pone
+C 0x67dc lee_pista: Lee notas y ordenes hasta una espera
+C 0x67e9 instrumento: Los adornos del instrumento de la voz
+C 0x67ef instrumento: Los adornos del instrumento de la voz
+C 0x67fc voz_y_valor_pone
+C 0x6809 pon_voz: La variable HL de la voz = A
+C 0x6812 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x683f pon_voz: La variable HL de la voz = A
+C 0x6855 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x685b pon_voz: La variable HL de la voz = A
+C 0x6862 x4
+C 0x6863 x8
+C 0x6864 x16
+C 0x6871 pon_voz: La variable HL de la voz = A
+C 0x6878 0x7CB1 envolvente: tics de subida
+C 0x687b pon_voz: La variable HL de la voz = A
+C 0x6880 0x7CBB envolvente: tics de bajada
+C 0x6883 pon_voz: La variable HL de la voz = A
+C 0x688c pon_voz: La variable HL de la voz = A
+C 0x6891 0x7CE3 vibrato: retraso
+C 0x6894 pon_voz: La variable HL de la voz = A
+C 0x6899 0x7CED vibrato: tics
+C 0x689c pon_voz: La variable HL de la voz = A
+C 0x68a1 0x7CF7 vibrato: pasos
+C 0x68a4 pon_voz: La variable HL de la voz = A
+C 0x68a7 instrumento_orden
+C 0x68ae pon_voz: La variable HL de la voz = A
+C 0x68b3 0x7D33 deslizamiento: cada cuantos tics
+C 0x68b6 pon_voz: La variable HL de la voz = A
+C 0x68bb 0x7D47 deslizamiento: cuanto
+C 0x68be pon_voz: La variable HL de la voz = A
+C 0x68c1 instrumento_orden
+C 0x68c8 pon_voz: La variable HL de la voz = A
+C 0x68cd 0x7D5B tremolo: retraso
+C 0x68d0 pon_voz: La variable HL de la voz = A
+C 0x68d5 0x7D65 tremolo: tics
+C 0x68d8 pon_voz: La variable HL de la voz = A
+C 0x68dd 0x7D6F tremolo: pasos
+C 0x68e0 pon_voz: La variable HL de la voz = A
+C 0x68e3 instrumento_orden
+C 0x68e8 0x7CD9 envolvente: tramo
+C 0x68eb pon_voz: La variable HL de la voz = A
+C 0x68ee 0x7D15 vibrato: tramo
+C 0x68f1 pon_voz: La variable HL de la voz = A
+C 0x68f4 0x7D51 deslizamiento: tramo
+C 0x68f7 pon_voz: La variable HL de la voz = A
+C 0x68fa 0x7D8D tremolo: tramo
+C 0x68fd pon_voz: La variable HL de la voz = A
+C 0x6905 fin_musica
+C 0x6910 0x7C40 la voz
+C 0x6916 0x7C40 la voz
+C 0x691d fin_efecto_voz
+C 0x6935 0x7C40 la voz
+C 0x693d fin_musica_voz
+C 0x6947 0x7CCF voz: calla
+C 0x694a pon_voz: La variable HL de la voz = A
+C 0x6951 calla_voz_psg
+C 0x6957 calla_voz_psg
+C 0x6974 registro del PSG
+C 0x6981 pon_voz: La variable HL de la voz = A
+C 0x6988 nota_psg: Por el PSG
+C 0x69b8 pon_voz_doble: La variable de dos bytes HL de la voz = BC
+C 0x69be lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x69c8 registro del PSG
+C 0x69cb su valor
+C 0x69d2 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x69d6 adornos_vibrato
+C 0x69df lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x69e3 adornos_desliza
+C 0x69ec lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x69f0 adornos_tremolo
+C 0x69f9 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6a07 tambor: La voz 6
+C 0x6a3c lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6a4b lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6a52 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6a7d salta
+C 0x6a92 fm_registro: El registro A del MSX-MUSIC = E
+C 0x6aa7 fm_registro: El registro A del MSX-MUSIC = E
+C 0x6abc fm_registro: El registro A del MSX-MUSIC = E
+C 0x6ad1 fm_registro: El registro A del MSX-MUSIC = E
+C 0x6ae6 fm_registro: El registro A del MSX-MUSIC = E
+C 0x6aec lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6af3 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6b22 fm_registro: El registro A del MSX-MUSIC = E
+C 0x6b32 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6b36 adornos_musica_otra
+C 0x6b44 0x7C40 la voz
+C 0x6b4b adornos_efecto
+C 0x6b4d adornos_musica
+C 0x6b57 0x7C40 la voz
+C 0x6b5d lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6b61 adornos_efecto_otra
+C 0x6b6f 0x7C40 la voz
+C 0x6b76 adornos_efecto_voz
+C 0x6b7c lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6b81 envolvente_sube
+C 0x6b85 envolvente_baja
+C 0x6b8a lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6b90 pon_voz: La variable HL de la voz = A
+C 0x6b99 sube_voz: Suma 1 a la variable HL de la voz
+C 0x6ba0 pon_voz: La variable HL de la voz = A
+C 0x6ba6 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6bad sube_voz: Suma 1 a la variable HL de la voz
+C 0x6bb9 sube_voz: Suma 1 a la variable HL de la voz
+C 0x6bc3 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6bcb sube_voz: Suma 1 a la variable HL de la voz
+C 0x6bd1 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6bd8 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6bdc pon_voz: La variable HL de la voz = A
+C 0x6be8 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6bee pon_voz: La variable HL de la voz = A
+C 0x6bfc registro del PSG
+C 0x6bff su valor
+C 0x6c08 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6c0d vibrato_retraso
+C 0x6c11 vibrato_sube
+C 0x6c15 vibrato_baja
+C 0x6c1a lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6c20 pon_voz: La variable HL de la voz = A
+C 0x6c23 0x7D15 vibrato: tramo
+C 0x6c29 0x7D0B vibrato: cuenta
+C 0x6c34 sube_voz: Suma 1 a la variable HL de la voz
+C 0x6c3a lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6c40 pon_voz: La variable HL de la voz = A
+C 0x6c47 pon_voz: La variable HL de la voz = A
+C 0x6c4a 0x7D0B vibrato: cuenta
+C 0x6c55 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6c5b pon_voz: La variable HL de la voz = A
+C 0x6c61 lee_voz_doble: BC = la variable de dos bytes HL de la voz
+C 0x6c6e sube_voz: Suma 1 a la variable HL de la voz
+C 0x6c75 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6c7e pon_voz: La variable HL de la voz = A
+C 0x6c84 sube_voz: Suma 1 a la variable HL de la voz
+C 0x6c87 0x7D0B vibrato: cuenta
+C 0x6c92 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6c98 pon_voz: La variable HL de la voz = A
+C 0x6c9e lee_voz_doble: BC = la variable de dos bytes HL de la voz
+C 0x6cab sube_voz: Suma 1 a la variable HL de la voz
+C 0x6cb2 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6cbb pon_voz: La variable HL de la voz = A
+C 0x6cc1 baja_voz: Le resta 1
+C 0x6cc7 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6ccc desliza_tic
+C 0x6cd1 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6cd7 pon_voz: La variable HL de la voz = A
+C 0x6cda 0x7D51 deslizamiento: tramo
+C 0x6ce0 0x7D3D deslizamiento: cuenta
+C 0x6ceb lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6cf1 pon_voz: La variable HL de la voz = A
+C 0x6cf7 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6cfd lee_voz_doble: BC = la variable de dos bytes HL de la voz
+C 0x6d11 registro del PSG
+C 0x6d14 su valor
+C 0x6d19 registro del PSG
+C 0x6d1c su valor
+C 0x6d22 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6d27 tremolo_retraso
+C 0x6d2b tremolo_baja
+C 0x6d2f tremolo_sube
+C 0x6d34 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6d3a pon_voz: La variable HL de la voz = A
+C 0x6d3d 0x7D8D tremolo: tramo
+C 0x6d43 0x7D83 tremolo: cuenta
+C 0x6d4e sube_voz: Suma 1 a la variable HL de la voz
+C 0x6d54 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6d5a pon_voz: La variable HL de la voz = A
+C 0x6d61 pon_voz: La variable HL de la voz = A
+C 0x6d64 0x7D83 tremolo: cuenta
+C 0x6d6f lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6d75 pon_voz: La variable HL de la voz = A
+C 0x6d7b lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6d7f tremolo_baja_paso
+C 0x6d82 pon_voz: La variable HL de la voz = A
+C 0x6d8b sube_voz: Suma 1 a la variable HL de la voz
+C 0x6d92 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6d9b pon_voz: La variable HL de la voz = A
+C 0x6da1 sube_voz: Suma 1 a la variable HL de la voz
+C 0x6da4 0x7D83 tremolo: cuenta
+C 0x6daf lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6db5 pon_voz: La variable HL de la voz = A
+C 0x6dbb lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6dc0 tremolo_sube_paso
+C 0x6dc3 pon_voz: La variable HL de la voz = A
+C 0x6dcc sube_voz: Suma 1 a la variable HL de la voz
+C 0x6dd3 lee_voz: A = la variable HL de la voz de 0x7C40
+C 0x6ddc pon_voz: La variable HL de la voz = A
+C 0x6de2 baja_voz: Le resta 1

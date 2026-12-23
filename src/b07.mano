@@ -1,0 +1,2 @@
+D 0x4000 0x4002 cabecera_mappy  Ceros donde el cartucho lleva "AB"
+D 0x4002 0x4200 mappy_igual  Lo demas, byte a byte el cartucho

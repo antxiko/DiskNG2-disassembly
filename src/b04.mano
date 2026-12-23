@@ -1,0 +1,76 @@
+B 0xC800 ===== CARGA UN JUEGO Y LO ARRANCA =====
+L 0xC800 cargador  El menu lo copia aqui y salta con A = el juego (0-5): lo lee en 0x4000-0xC7FF, limpia la pantalla y entra por su INIT
+C 0xC800 la pila, detras de estas variables
+L 0xC803 cargador_otra_vez
+C 0xC803 el juego
+C 0xC804 se guarda
+C 0xC805 lee sus 68 sectores
+C 0xC808 y se recupera
+C 0xC809 en A
+C 0xC80A si falla, lo intenta otra vez, sin limite
+C 0xC80C EXPTBL: la ranura de la BIOS
+C 0xC80F la pagina 0
+C 0xC811 ENASLT: la BIOS en 0x0000
+C 0xC814 las formas de los caracteres
+C 0xC817 a cero
+C 0xC818 6 KB
+C 0xC81B FILVRM
+C 0xC81E los colores
+C 0xC821 a cero
+C 0xC822 6 KB
+C 0xC825 FILVRM
+C 0xC828 la tabla de nombres
+C 0xC82B el caracter 0xFF
+C 0xC82D 768
+C 0xC830 FILVRM
+C 0xC833 0
+C 0xC836 0x4000 a cero: sin la marca "AB" del cartucho
+C 0xC839 0x4002: el INIT del juego
+C 0xC83C al juego
+D 0xC83D 0xC83F cargador_parado  Un `jr` a si mismo al que no se llega
+B 0xC83F ===== LEER EL DISCO =====
+L 0xC83F lee_juego  68 sectores desde el principio del juego A, desde el 832 + 64 * A, en 0x4000. Acarreo si falla
+C 0xC83F el juego
+C 0xC840 a donde: 0x4000
+C 0xC843 funcion 0x1A: donde se deja lo que se lee
+C 0xC845 por el BDOS
+C 0xC849 HL = el juego
+C 0xC84C x2
+C 0xC84D x4
+C 0xC84E x8
+C 0xC84F x16
+C 0xC850 x32
+C 0xC851 x64: sectores de un juego
+C 0xC852 el primero, en el sector 832
+C 0xC855 el de este
+C 0xC856 en DE
+C 0xC857 H = 68 sectores (34 KB: SHM ocupa los 68), L = unidad 0
+C 0xC85A funcion 0x2F: leer sectores
+L 0xC85C bdos_con_error  Llama al BDOS con una rutina de error que vuelve aqui con acarreo
+C 0xC85D el puntero de la rutina de error del disco
+C 0xC860 se guarda
+C 0xC863 0xC890, que lleva la direccion de la nuestra
+C 0xC866 puesto
+C 0xC869 el error
+C 0xC86C ninguno
+C 0xC86F la pila, para volver desde el error
+C 0xC873 el BDOS, por el salto que dejo el arranque en 0xDA00
+C 0xC876 sin error
+L 0xC878 error_disco_juego  La rutina de error: recupera la pila y sale con acarreo
+C 0xC878 la pila de antes de llamar
+C 0xC87C el error
+C 0xC87D guardado
+C 0xC880 acarreo
+L 0xC883 bdos_con_error_bien
+C 0xC883 sin acarreo
+L 0xC884 bdos_con_error_sale
+C 0xC885 la rutina de error de antes
+C 0xC888 vuelta a su sitio
+C 0xC88C A = el error, o 0
+D 0xC890 0xC892 puntero_error_juego  Lo que se cuelga de 0xF323: 0xC878
+D 0xC892 0xC894 pila_guardada  La pila al llamar al BDOS
+D 0xC894 0xC896 error_anterior  La rutina de error que habia
+D 0xC896 0xC897 error_leido  El error, o 0
+D 0xC897 0xC997 pila_cargador  Ceros: la pila
+D 0xC997 0xC998 suelto  Un 0x05 que no lee nadie
+D 0xC998 0xE800 resto_menu  Restos: byte a byte, el menu de 0x4198 a 0x5FFF. Los 1.640 primeros se copian con el cargador y nadie los usa

@@ -1,0 +1,37 @@
+B 0xC000 ===== CABECERA DEL SECTOR (el disco lo carga en 0xC000) =====
+D 0xC000 0xC01E cabecera  Salto de PC (EB FE 90), "MSX IPL1" y los datos de un disco de 720 KB: 512 bytes por sector, 2 por grupo, 2 FAT, 112 entradas de directorio, 1440 sectores
+B 0xC01E ===== PRIMER ARRANQUE =====
+L 0xC01E arranque  El disco llama aqui dos veces: la primera sin acarreo, y se vuelve; la segunda con acarreo, y sigue. Lee el sector 1438 en 0xC200 y salta alli
+C 0xC01E la primera vez no toca nada
+C 0xC01F `jp`
+C 0xC021 el BDOS
+C 0xC024 0xDC00: jp 0xF37D
+C 0xC027 su direccion
+C 0xC02A 0xDA00 salta a 0xDC00...
+C 0xC02D 0xDA00: jp 0xDC00
+C 0xC030 ...y ese, al BDOS: por aqui llaman los dos arranques y el cargador
+C 0xC033 la pila, debajo de 0xDC00
+C 0xC034 por encima de la busca de RAM: la hace el segundo arranque
+D 0xC036 0xC046 ram_saltada  Lo que queda de la busca de RAM del segundo arranque (0xC234): el `jr` de 0xC034 pisa los dos primeros bytes de su `ld hl,0x4000`
+L 0xC046 lee_segundo  El sector 1438 a 0xC200
+C 0xC046 a donde: 0xC200
+C 0xC049 funcion 0x1A: donde se deja lo que se lee
+C 0xC04B BDOS
+C 0xC04E el sector 1438, el penultimo del disco
+C 0xC051 H = 1 sector, L = unidad 0
+C 0xC054 funcion 0x2F: leer sectores
+C 0xC056 BDOS
+C 0xC059 ha fallado?
+C 0xC05A si
+C 0xC05C al segundo arranque
+D 0xC05F 0xC067 cola_vieja  Lo que quedo de la cola del segundo arranque (0xC25F): ENASLT y `jp 0x4000`, a los que ya no se llega
+L 0xC067 fallo  Escribe "Boot Error!! Please Reset" y se para
+C 0xC067 el mensaje
+C 0xC06A funcion 9: escribir hasta un "$"
+C 0xC06C el BDOS
+C 0xC06F sin interrupciones
+C 0xC070 y aqui se queda
+D 0xC072 0xC096 busca_ram_sin_usar  La misma busca de RAM del segundo arranque (0xC272); aqui no la llama nadie
+D 0xC096 0xC0B1 texto_fallo  "Boot Error!! Please Reset" y salto de linea, sin el "$" que pide la funcion 9
+D 0xC0B1 0xC200 resto_format_0  335 bytes de codigo 8086, del FORMAT de MS-DOS que formateo el disco
+L 0xC070 fallo_C070

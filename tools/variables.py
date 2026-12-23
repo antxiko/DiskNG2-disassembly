@@ -1,0 +1,113 @@
+"""Los nombres de lo que se sabe de la RAM del Disk NG 2, y los modismos que se repiten. Lo usa tools/anota.py. Cada nombre sale de
+leer el codigo que lo escribe y lo lee."""
+
+VARIABLES = {
+    0x7920: "1 si la N estaba apretada: una musica por juego",
+    0x4052: "lo que habia en H.TIMI",
+    0x430C: "la flecha en la primera opcion",
+    0x430E: "la flecha en la ultima",
+    0x7921: "la musica se ha acabado",
+    0x7922: "la musica que suena",
+    0x7923: "que las musicas se encadenen",
+    0x7925: "los botones que solo valen al pulsar",
+    0x7926: "mando 1, antes",
+    0x7927: "mando 2, antes",
+    0x7928: "teclado, antes",
+    0x7929: "letras, antes",
+    0x792A: "la ranura del MSX-MUSIC, o 0xFF",
+    0x792B: "la ranura que se mira",
+    0x792C: "cuenta del parpadeo",
+    0x792D: "que parpadee PUSH SPACE KEY",
+    0x792E: "lo que se pide a la interrupcion",
+    0x792F: "columna donde se escribe",
+    0x7930: "fila donde se escribe",
+    0x7931: "escribir en hiragana",
+    0x7932: "las filas que suben",
+    0x7C32: "por donde va la musica",
+    0x7C34: "por donde va el efecto",
+    0x7C36: "el principio de la musica",
+    0x7C38: "lo que falta para la musica",
+    0x7C3A: "lo que falta para el efecto",
+    0x7C3C: "el ritmo de la musica",
+    0x7C3E: "el ritmo del efecto",
+    0x7C40: "la voz",
+    0x7C41: "el sonido pedido",
+    0x7C42: "la nota",
+    0x7C43: "voz: instrumento",
+    0x7C4D: "voz: volumen",
+    0x7C57: "voz: transporte",
+    0x7C6B: "voz: canal del chip",
+    0x7C93: "voz: acento",
+    0x7C9D: "envolvente: volumen de salida",
+    0x7CA7: "envolvente: hasta donde sube",
+    0x7CB1: "envolvente: tics de subida",
+    0x7CBB: "envolvente: tics de bajada",
+    0x7CC5: "envolvente: cuenta",
+    0x7CCF: "voz: calla",
+    0x7CD9: "envolvente: tramo",
+    0x7CE3: "vibrato: retraso",
+    0x7CED: "vibrato: tics",
+    0x7CF7: "vibrato: pasos",
+    0x7D01: "vibrato: pasos dados",
+    0x7D0B: "vibrato: cuenta",
+    0x7D15: "vibrato: tramo",
+    0x7D1F: "voz: periodo que suena",
+    0x7D33: "deslizamiento: cada cuantos tics",
+    0x7D3D: "deslizamiento: cuenta",
+    0x7D47: "deslizamiento: cuanto",
+    0x7D51: "deslizamiento: tramo",
+    0x7D5B: "tremolo: retraso",
+    0x7D65: "tremolo: tics",
+    0x7D6F: "tremolo: pasos",
+    0x7D79: "tremolo: pasos dados",
+    0x7D83: "tremolo: cuenta",
+    0x7D8D: "tremolo: tramo",
+    0x7D97: "copia del registro 0x37 del FM",
+    0x7D98: "copia del registro 0x38 del FM",
+    0x7D99: "copia del registro 0x0E del FM",
+    0x7D9A: "copias de los registros del FM",
+    0x7D9E: "0 la musica, 1 el efecto",
+    0x7D9F: "lo que suena: bit 0 el efecto, bit 1 la musica",
+    0x7DA0: "suena la musica",
+    0x7DA1: "la musica vuelve a empezar",
+    0xC200: "1 hasta que pase un cuadro",
+    0xF323: "puntero a la rutina de error del disco",
+    0xF3DB: "CLIKSW: ruido de las teclas",
+    0xF3E0: "copia de R#1",
+    0xFCC1: "EXPTBL",
+    0xFD9F: "H.TIMI",
+}
+BIOS = {0x000C: "RDSLT", 0x0014: "WRSLT", 0x0024: "ENASLT", 0x0047: "WRTVDP", 0x004D: "WRTVRM", 0x0056: "FILVRM", 0x0059: "LDIRMV", 0x005C: "LDIRVM",
+        0x0093: "WRTPSG", 0x0096: "RDPSG", 0x00D5: "GTSTCK", 0x00D8: "GTTRIG", 0x013E: "RDVDP", 0x0141: "SNSMAT", 0xF37D: "BDOS"}
+FICHA_IX = {}
+FICHA_IY = {}
+RANGOS = []
+PARAMS = {}
+
+
+def propio(b, ad, ins):
+    return None
+
+
+MODISMOS = [
+    [(r"out \(0a0h\),a", "registro del PSG")], [(r"out \(0a1h\),a", "su valor")],
+    [(r"out \(07ch\),a", "registro del MSX-MUSIC")], [(r"out \(07dh\),a", "su valor")],
+    [(r"(push|pop) (?:hl|ix|iy)", None), (r"(push|pop) (?:hl|ix|iy)", None)],
+    [(r"and 0ffh", "no hace nada: pierde tiempo")], [(r"nop", "tiempo")], [(r"bit 0,a", "tiempo")],
+    [(r"ex af,af'", "guarda A")],
+    [(r"xor a", "0"), (r"sbc hl,(?:de|bc)", None)], [(r"or a", "sin acarreo"), (r"sbc hl,(?:de|bc)", None)],
+    [(r"add a,a", "x2"), (r"add a,a", "x4"), (r"add a,a", "x8"), (r"add a,a", "x16")],
+    [(r"add hl,hl", "x2"), (r"add hl,hl", "x4"), (r"add hl,hl", "x8"), (r"add hl,hl", "x16")],
+    [(r"add hl,hl", "x2"), (r"add hl,hl", "x4"), (r"add hl,hl", "x8")],
+    [(r"add a,a", "x2"), (r"add a,a", "x4"), (r"add a,a", "x8")], [(r"sla l", "x2"), (r"sla l", "x4"), (r"sla l", "x8")],
+    [(r"add a,a", "x2"), (r"add a,a", "x4")], [(r"sla l", "x2"), (r"sla l", "x4")], [(r"add a,a", "x2")], [(r"sla [cl]", "x2")], [(r"add hl,hl", "x2")],
+    [(r"rrca", "la cifra alta"), (r"rrca", None), (r"rrca", None), (r"rrca", None)],
+    [(r"daa", "en BCD")], [(r"ld a,l", "¿HL = 0?"), (r"or h", None)], [(r"ld a,e", "¿DE = 0?"), (r"or d", None)], [(r"ld a,d", "¿DE = 0?"), (r"or e", None)],
+    [(r"ld a,c", "¿BC = 0?"), (r"or b", None)],
+    [(r"ld a,h", "¿ha cambiado?"), (r"cp l", None)],
+    [(r"add hl,de", "a la ficha siguiente"), (r"djnz .*", None)],
+    [(r"ld a,\(hl\)", None), (r"inc hl", None), (r"ld h,\(hl\)", None), (r"ld l,a", None), (r"jp \(hl\)", "salta")],
+]
+VARIABLES_TRAMO = []
+BITS = {}
+VDP_ORDEN = {}

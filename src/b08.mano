@@ -1,0 +1,40 @@
+D 0x7800 0x7868 mappy_igual_1  Byte a byte el cartucho
+B 0x7868 ===== EL SONIDO DE MAPPY, CON LOS VOLUMENES POR EL ANADIDO =====
+L 0x7868 mappy_sonido_al_psg  Los tres canales de 0xF1A0 (tono bajo, tono alto, volumen) al PSG. Los tres volumenes pasan por 0x8000, y en el cartucho van directos a WRTPSG
+C 0x7868 el canal A
+C 0x786B el tono bajo...
+C 0x786C R0
+C 0x786D WRTPSG
+C 0x7870 el siguiente
+C 0x7871 el alto
+C 0x7872 R1
+C 0x7874 WRTPSG
+C 0x7877 el siguiente
+C 0x7878 el volumen
+C 0x7879 R8
+C 0x787B por el anadido (0x0093 en el cartucho)
+C 0x787E el canal B
+C 0x7881 el tono bajo...
+C 0x7882 R2
+C 0x7884 WRTPSG
+C 0x7887 el siguiente
+C 0x7888 el alto
+C 0x7889 R3
+C 0x788B WRTPSG
+C 0x788E el siguiente
+C 0x788F el volumen
+C 0x7890 R9
+C 0x7892 por el anadido (0x0093 en el cartucho)
+C 0x7895 el canal C
+C 0x7898 el tono bajo...
+C 0x7899 R4
+C 0x789B WRTPSG
+C 0x789E el siguiente
+C 0x789F el alto
+C 0x78A0 R5
+C 0x78A2 WRTPSG
+C 0x78A5 el siguiente
+C 0x78A6 el volumen
+C 0x78A7 R10
+C 0x78A9 por el anadido (0x0093 en el cartucho)
+D 0x78AD 0x7A00 mappy_igual_2  Byte a byte el cartucho

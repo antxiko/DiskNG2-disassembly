@@ -1,0 +1,3 @@
+0xC200   # el primer arranque salta aqui
+0xC21F   # se copia a 0xC01F y se salta alli
+0xC272   # llamada como 0xC072

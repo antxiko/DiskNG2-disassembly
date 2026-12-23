@@ -1,0 +1,63 @@
+B 0xC200 ===== SEGUNDO ARRANQUE (sector 1438) =====
+L 0xC200 segundo_arranque  Se copia encima del primero, a 0xC01F, y sigue alli
+C 0xC200 desde 0xC21F...
+C 0xC203 ...a 0xC01F
+C 0xC206 160 bytes
+C 0xC209 encima del primer arranque
+C 0xC20B y sigue alli
+D 0xC20E 0xC21F cabecera_rota  Los datos del disco de la cabecera de un sector de arranque, desde los sectores por grupo: aqui no los lee nadie
+L 0xC21F arranque_de_verdad  Corre en 0xC01F: RAM en 0x4000-0xBFFF, el menu entero y a el
+C 0xC21F `jp`
+C 0xC221 el BDOS
+C 0xC224 0xDC00: jp 0xF37D
+C 0xC227 su direccion
+C 0xC22A 0xDA00 salta a 0xDC00...
+C 0xC22D 0xDA00: jp 0xDC00
+C 0xC230 ...y ese, al BDOS
+C 0xC233 la pila, debajo de 0xDC00
+C 0xC234 la pagina 1
+C 0xC237 busca su RAM (0xC272, que corre en 0xC072)
+C 0xC23A ENASLT: puesta
+C 0xC23D la pagina 2
+C 0xC240 busca su RAM
+C 0xC243 ENASLT: puesta
+C 0xC246 a donde: 0x4000
+C 0xC249 funcion 0x1A: donde se deja lo que se lee
+C 0xC24B BDOS
+C 0xC24E el sector 720
+C 0xC251 H = 64 sectores (32 KB), L = unidad 0
+C 0xC254 funcion 0x2F: leer sectores
+C 0xC256 BDOS
+C 0xC259 ha fallado?
+C 0xC25A si
+C 0xC25C EXPTBL: la ranura de la BIOS
+C 0xC25F la pagina 0
+C 0xC261 ENASLT: la BIOS en 0x0000
+C 0xC264 al menu
+L 0xC267 fallo_2  Escribe "Boot Error!! Please Reset" y se para
+C 0xC267 el mensaje
+C 0xC26A funcion 9: escribir hasta un "$"
+C 0xC26C el BDOS
+C 0xC26F sin interrupciones
+C 0xC270 y aqui se queda
+L 0xC272 busca_ram  A = la primera ranura donde se puede escribir en HL
+C 0xC272 desde la ranura 0
+C 0xC274 lo que se escribe
+C 0xC276 cuantas se miran
+L 0xC278 busca_ram_otra
+C 0xC278 guardados
+C 0xC27B WRSLT: escribe 0x57
+C 0xC281 guardados
+C 0xC284 RDSLT: y lo lee
+C 0xC287 se ha quedado?
+C 0xC289 si: es RAM
+C 0xC28B no
+C 0xC28E la siguiente
+C 0xC28F una menos
+C 0xC290 quedan?
+L 0xC292 busca_ram_hallada
+C 0xC292 A = la ranura
+D 0xC296 0xC2B1 texto_fallo_2  El mismo mensaje, tambien sin "$"
+D 0xC2B1 0xC400 resto_format_2  Los mismos 335 bytes de 8086 que en el sector 0
+L 0xC270 fallo_2_C270
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

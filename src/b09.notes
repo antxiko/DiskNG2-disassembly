@@ -1,0 +1,12 @@
+L 0x8000 mappy_sube_volumen  E = el volumen. De 0 a 10 le suma 5; de 11 a 15 lo deja. El 0 tambien: un canal callado se queda sonando a 5
+C 0x8000 el registro
+C 0x8001 el volumen
+C 0x8002 11 o mas?
+C 0x8004 si: tal cual
+C 0x8006 no: 5 mas
+L 0x8008 mappy_sube_volumen_ya
+C 0x8008 en E
+C 0x8009 el registro
+C 0x800A WRTPSG
+D 0x800D 0x8200 mappy_relleno  Relleno: 0xFF
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
